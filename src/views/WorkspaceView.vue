@@ -8,6 +8,7 @@ const props = defineProps({
 })
 
 const projectFilter = ref('All projects')
+const peopleFilter = ref('Everyone')
 const projectModalOpen = ref(false)
 const projectNotice = ref('')
 const newProjectName = ref('')
@@ -69,7 +70,10 @@ const visibleCourses = computed(() => courses.value.filter((course) => {
   const matchesBookmark = courseCategory.value !== 'Saved' || course.bookmarked
   return matchesQuery && matchesCategory && matchesBookmark
 }))
-const visibleFriends = computed(() => friends.value.filter((person) => `${person.name} ${person.role} ${person.location}`.toLowerCase().includes(props.query.toLowerCase())))
+const visibleFriends = computed(() => friends.value.filter((person) => {
+  const matchesQuery = `${person.name} ${person.role} ${person.location}`.toLowerCase().includes(props.query.toLowerCase())
+  return matchesQuery && (peopleFilter.value === 'Everyone' || person.following)
+}))
 const visibleFiles = computed(() => {
   const matchingFiles = files.value.filter((file) => `${file.name} ${file.type}`.toLowerCase().includes(props.query.toLowerCase()))
   return matchingFiles.sort((first, second) => {
@@ -86,6 +90,8 @@ onMounted(() => {
   if (savedCourses) courses.value = savedCourses
   const savedFiles = JSON.parse(localStorage.getItem('dashboard-files') || 'null')
   if (savedFiles) files.value = savedFiles
+  const savedFriends = JSON.parse(localStorage.getItem('dashboard-friends') || 'null')
+  if (savedFriends) friends.value = savedFriends
   const savedProfile = JSON.parse(localStorage.getItem('dashboard-profile') || 'null')
   if (savedProfile) profile.value = savedProfile
 })
@@ -126,6 +132,11 @@ function continueCourse(course) {
 function toggleCourseBookmark(course) {
   course.bookmarked = !course.bookmarked
   localStorage.setItem('dashboard-courses', JSON.stringify(courses.value))
+}
+
+function toggleFollow(person) {
+  person.following = !person.following
+  localStorage.setItem('dashboard-friends', JSON.stringify(friends.value))
 }
 
 function handleUpload(event) {
@@ -192,7 +203,8 @@ function saveProfile() {
 
     <template v-else-if="page === 'friends'">
       <section class="people-summary panel"><div><span class="people-summary-icon"><i class="fa-solid fa-users" aria-hidden="true" /></span><div><strong>Good work grows together.</strong><p>Connect with people you’ve worked and learned with.</p></div></div><span class="pill pill-accent">{{ friends.length }} connections</span></section>
-      <section class="people-grid" aria-label="People"><article v-for="person in visibleFriends" :key="person.id" class="panel person-card"><button class="quiet-button person-more" type="button" :aria-label="`More options for ${person.name}`"><i class="fa-solid fa-ellipsis" aria-hidden="true" /></button><span class="person-avatar" :class="person.tone">{{ person.initials }}</span><h2>{{ person.name }}</h2><p class="person-role">{{ person.role }}</p><p class="person-location"><i class="fa-solid fa-location-dot" aria-hidden="true" /> {{ person.location }}</p><div class="person-stats"><span><strong>{{ person.projects }}</strong> shared projects</span><span><i class="fa-regular fa-message" aria-hidden="true" /> Message</span></div><button class="secondary-button person-follow" type="button" @click="person.following = !person.following"><i class="fa-solid" :class="person.following ? 'fa-check' : 'fa-plus'" aria-hidden="true" /> {{ person.following ? 'Following' : 'Connect' }}</button></article><div v-if="!visibleFriends.length" class="panel empty-state">No people match your search.</div></section>
+      <div class="collection-toolbar"><div class="filter-chips" aria-label="Filter people"><button v-for="filter in ['Everyone', 'Following']" :key="filter" class="filter-chip" :class="{ 'filter-chip-active': peopleFilter === filter }" type="button" @click="peopleFilter = filter">{{ filter }}</button></div><span class="muted collection-count">{{ visibleFriends.length }} people</span></div>
+      <section class="people-grid" aria-label="People"><article v-for="person in visibleFriends" :key="person.id" class="panel person-card"><button class="quiet-button person-more" type="button" :aria-label="`More options for ${person.name}`"><i class="fa-solid fa-ellipsis" aria-hidden="true" /></button><span class="person-avatar" :class="person.tone">{{ person.initials }}</span><h2>{{ person.name }}</h2><p class="person-role">{{ person.role }}</p><p class="person-location"><i class="fa-solid fa-location-dot" aria-hidden="true" /> {{ person.location }}</p><div class="person-stats"><span><strong>{{ person.projects }}</strong> shared projects</span><span><i class="fa-regular fa-message" aria-hidden="true" /> Message</span></div><button class="secondary-button person-follow" type="button" :aria-pressed="person.following" @click="toggleFollow(person)"><i class="fa-solid" :class="person.following ? 'fa-check' : 'fa-plus'" aria-hidden="true" /> {{ person.following ? 'Following' : 'Connect' }}</button></article><div v-if="!visibleFriends.length" class="panel empty-state">No people match your search.</div></section>
     </template>
 
     <template v-else-if="page === 'files'">
