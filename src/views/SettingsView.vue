@@ -2,7 +2,7 @@
 import { onMounted, reactive, ref, watch } from 'vue'
 
 const savedMessage = ref('Changes save automatically in this browser.')
-const settings = reactive({
+const defaultSettings = {
   profileDiscoverable: true,
   emailNotifications: true,
   taskReminders: true,
@@ -10,7 +10,8 @@ const settings = reactive({
   twoFactor: true,
   backupFrequency: 'Weekly',
   weekStartsOn: 'Monday',
-})
+}
+const settings = reactive({ ...defaultSettings })
 
 onMounted(() => {
   const savedSettings = JSON.parse(localStorage.getItem('dashboard-settings') || 'null')
@@ -21,6 +22,23 @@ watch(settings, (value) => {
   localStorage.setItem('dashboard-settings', JSON.stringify(value))
   savedMessage.value = 'Settings saved.'
 }, { deep: true })
+
+function exportSettings() {
+  const file = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), settings }, null, 2)], { type: 'application/json' })
+  const downloadUrl = URL.createObjectURL(file)
+  const downloadLink = document.createElement('a')
+  downloadLink.href = downloadUrl
+  downloadLink.download = 'min3m-settings.json'
+  downloadLink.click()
+  URL.revokeObjectURL(downloadUrl)
+  savedMessage.value = 'Settings exported.'
+}
+
+function resetSettings() {
+  if (!window.confirm('Reset workspace preferences to their defaults?')) return
+  Object.assign(settings, defaultSettings)
+  savedMessage.value = 'Preferences reset to defaults.'
+}
 </script>
 
 <template>
@@ -58,6 +76,7 @@ watch(settings, (value) => {
           <div class="panel-heading"><div><h2>Data & backup</h2><p>Choose how often you want a workspace reminder.</p></div><span class="settings-section-icon icon-orange"><i class="fa-solid fa-hard-drive" aria-hidden="true" /></span></div>
           <div class="setting-row setting-select-row"><span><strong>Backup reminder</strong><small>Pick a reminder cadence for your work.</small></span><select v-model="settings.backupFrequency" class="form-control language-select" aria-label="Backup reminder frequency"><option>Daily</option><option>Weekly</option><option>Monthly</option><option>Off</option></select></div>
           <div class="backup-note"><i class="fa-solid fa-circle-info" aria-hidden="true" /><span>This workspace demo stores preferences and drafts in your browser. It does not upload account data.</span></div>
+          <div class="settings-data-actions"><button class="secondary-button" type="button" @click="exportSettings"><i class="fa-solid fa-download" aria-hidden="true" /> Export preferences</button><button class="quiet-button" type="button" @click="resetSettings">Reset to defaults</button></div>
         </section>
       </div>
     </div>
@@ -98,6 +117,7 @@ watch(settings, (value) => {
 .security-button i { margin-left: 6px; font-size: 9px; }
 .backup-note { display: flex; gap: 8px; margin-top: 11px; padding: 11px; border-radius: 8px; background: var(--surface-soft); color: var(--muted); font-size: 9px; line-height: 1.6; }
 .backup-note i { margin-top: 2px; color: var(--accent); }
+.settings-data-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .settings-save-status { margin: 0; color: var(--muted); font-size: 9px; }
 .settings-save-status i { margin-right: 4px; color: var(--green); }
 
