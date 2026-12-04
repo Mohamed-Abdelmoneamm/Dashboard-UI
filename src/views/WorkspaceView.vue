@@ -37,10 +37,10 @@ const friends = ref([
 ])
 
 const files = ref([
-  { id: 1, name: 'Brand guidelines 2025.pdf', type: 'PDF', size: '4.2 MB', date: 'Today, 10:42 AM', initials: 'PDF', tone: 'file-red' },
-  { id: 2, name: 'Homepage wireframes.fig', type: 'Design', size: '18.6 MB', date: 'Yesterday', initials: 'FIG', tone: 'file-violet' },
-  { id: 3, name: 'Campaign assets.zip', type: 'Archive', size: '32.1 MB', date: 'Jun 08, 2025', initials: 'ZIP', tone: 'file-orange' },
-  { id: 4, name: 'Q2 project budget.xlsx', type: 'Spreadsheet', size: '860 KB', date: 'Jun 07, 2025', initials: 'XLS', tone: 'file-green' },
+  { id: 1, name: 'Brand guidelines 2025.pdf', type: 'PDF', size: '4.2 MB', date: 'Today, 10:42 AM', initials: 'PDF', tone: 'file-red', createdAt: Date.now() },
+  { id: 2, name: 'Homepage wireframes.fig', type: 'Design', size: '18.6 MB', date: 'Yesterday', initials: 'FIG', tone: 'file-violet', createdAt: Date.now() - 86400000 },
+  { id: 3, name: 'Campaign assets.zip', type: 'Archive', size: '32.1 MB', date: 'Jun 08, 2025', initials: 'ZIP', tone: 'file-orange', createdAt: Date.now() - 345600000 },
+  { id: 4, name: 'Q2 project budget.xlsx', type: 'Spreadsheet', size: '860 KB', date: 'Jun 07, 2025', initials: 'XLS', tone: 'file-green', createdAt: Date.now() - 432000000 },
 ])
 
 const plans = [
@@ -54,6 +54,7 @@ const profile = ref({ name: 'Mohamed Abdelmoneam', role: 'Product designer & dev
 const profileEditing = ref(false)
 const uploadInput = ref(null)
 const fileNotice = ref('')
+const fileSort = ref('recent')
 
 const visibleProjects = computed(() => projects.value.filter((project) => {
   const matchesQuery = `${project.name} ${project.type} ${project.status}`.toLowerCase().includes(props.query.toLowerCase())
@@ -69,7 +70,14 @@ const visibleCourses = computed(() => courses.value.filter((course) => {
   return matchesQuery && matchesCategory && matchesBookmark
 }))
 const visibleFriends = computed(() => friends.value.filter((person) => `${person.name} ${person.role} ${person.location}`.toLowerCase().includes(props.query.toLowerCase())))
-const visibleFiles = computed(() => files.value.filter((file) => `${file.name} ${file.type}`.toLowerCase().includes(props.query.toLowerCase())))
+const visibleFiles = computed(() => {
+  const matchingFiles = files.value.filter((file) => `${file.name} ${file.type}`.toLowerCase().includes(props.query.toLowerCase()))
+  return matchingFiles.sort((first, second) => {
+    if (fileSort.value === 'name') return first.name.localeCompare(second.name)
+    if (fileSort.value === 'size') return parseFileSize(second.size) - parseFileSize(first.size)
+    return (second.createdAt || second.id) - (first.createdAt || first.id)
+  })
+})
 
 onMounted(() => {
   const savedProjects = JSON.parse(localStorage.getItem('dashboard-projects') || 'null')
@@ -124,11 +132,24 @@ function handleUpload(event) {
   const selected = [...(event.target.files || [])]
   if (!selected.length) return
   selected.forEach((file) => {
-    files.value.unshift({ id: Date.now() + Math.random(), name: file.name, type: file.name.split('.').pop()?.toUpperCase() || 'FILE', size: `${Math.max(1, Math.round(file.size / 1024))} KB`, date: 'Just now', initials: (file.name.split('.').pop() || 'FILE').slice(0, 3).toUpperCase(), tone: 'file-violet' })
+    files.value.unshift({ id: Date.now() + Math.random(), name: file.name, type: file.name.split('.').pop()?.toUpperCase() || 'FILE', size: `${Math.max(1, Math.round(file.size / 1024))} KB`, date: 'Just now', initials: (file.name.split('.').pop() || 'FILE').slice(0, 3).toUpperCase(), tone: 'file-violet', createdAt: Date.now() })
   })
   localStorage.setItem('dashboard-files', JSON.stringify(files.value))
   fileNotice.value = `${selected.length} ${selected.length === 1 ? 'file' : 'files'} added to this browser.`
   event.target.value = ''
+}
+
+function removeFile(file) {
+  if (!window.confirm(`Remove ${file.name} from this browser list?`)) return
+  files.value = files.value.filter((entry) => entry.id !== file.id)
+  localStorage.setItem('dashboard-files', JSON.stringify(files.value))
+  fileNotice.value = `${file.name} was removed from the list.`
+}
+
+function parseFileSize(size) {
+  const [amount, unit = 'KB'] = size.split(' ')
+  const multiplier = unit === 'GB' ? 1073741824 : unit === 'MB' ? 1048576 : 1024
+  return Number(amount) * multiplier
 }
 
 function selectPlan(planId) {
@@ -177,7 +198,7 @@ function saveProfile() {
     <template v-else-if="page === 'files'">
       <section class="files-toolbar panel"><div><span class="metric-icon metric-violet"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true" /></span><div><strong>Your project files</strong><p>Files you add appear here in this browser.</p></div></div><div><input ref="uploadInput" class="visually-hidden" type="file" multiple aria-label="Choose files to upload" @change="handleUpload" /><button class="primary-button" type="button" @click="uploadInput?.click()"><i class="fa-solid fa-upload" aria-hidden="true" /> Upload files</button></div></section>
       <p v-if="fileNotice" class="inline-notice" role="status">{{ fileNotice }}</p>
-      <section class="panel files-table-panel"><div class="panel-heading"><div><h2>Recent files</h2><p>{{ visibleFiles.length }} items · browser-only demo storage</p></div><button class="quiet-button" type="button" aria-label="Sort files"><i class="fa-solid fa-arrow-down-wide-short" aria-hidden="true" /></button></div><div class="table-scroll"><table class="files-table"><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Size</th><th scope="col">Last modified</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead><tbody><tr v-for="file in visibleFiles" :key="file.id"><td><span class="file-name"><span class="file-badge" :class="file.tone">{{ file.initials }}</span><strong>{{ file.name }}</strong></span></td><td>{{ file.type }}</td><td>{{ file.size }}</td><td>{{ file.date }}</td><td><button class="quiet-button" type="button" :aria-label="`More options for ${file.name}`"><i class="fa-solid fa-ellipsis" aria-hidden="true" /></button></td></tr></tbody></table><div v-if="!visibleFiles.length" class="empty-state">No files match your search.</div></div></section>
+      <section class="panel files-table-panel"><div class="panel-heading"><div><h2>Recent files</h2><p>{{ visibleFiles.length }} items · browser-only demo storage</p></div><label class="visually-hidden" for="file-sort">Sort files</label><select id="file-sort" v-model="fileSort" class="form-control files-sort"><option value="recent">Most recent</option><option value="name">Name A–Z</option><option value="size">Largest first</option></select></div><div class="table-scroll"><table class="files-table"><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Size</th><th scope="col">Last modified</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead><tbody><tr v-for="file in visibleFiles" :key="file.id"><td><span class="file-name"><span class="file-badge" :class="file.tone">{{ file.initials }}</span><strong>{{ file.name }}</strong></span></td><td>{{ file.type }}</td><td>{{ file.size }}</td><td>{{ file.date }}</td><td><button class="quiet-button" type="button" :aria-label="`Remove ${file.name}`" @click="removeFile(file)"><i class="fa-solid fa-trash" aria-hidden="true" /></button></td></tr></tbody></table><div v-if="!visibleFiles.length" class="empty-state">No files match your search.</div></div></section>
     </template>
 
     <template v-else-if="page === 'plans'">
@@ -292,6 +313,7 @@ function saveProfile() {
 .files-toolbar .primary-button { white-space: nowrap; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 .files-table-panel { overflow: hidden; }
+.files-sort { width: 150px; min-height: 34px; padding: 6px 9px; font-size: 10px; }
 .table-scroll { overflow-x: auto; }
 .files-table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
 .files-table th { padding: 11px 9px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 9px; font-weight: 600; }
