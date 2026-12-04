@@ -57,7 +57,9 @@ const fileNotice = ref('')
 
 const visibleProjects = computed(() => projects.value.filter((project) => {
   const matchesQuery = `${project.name} ${project.type} ${project.status}`.toLowerCase().includes(props.query.toLowerCase())
-  const matchesStatus = projectFilter.value === 'All projects' || project.status === projectFilter.value
+  const matchesStatus = projectFilter.value === 'Archived'
+    ? project.archived
+    : !project.archived && (projectFilter.value === 'All projects' || project.status === projectFilter.value)
   return matchesQuery && matchesStatus
 }))
 const visibleCourses = computed(() => courses.value.filter((course) => {
@@ -80,6 +82,20 @@ onMounted(() => {
 
 function saveProjects() {
   localStorage.setItem('dashboard-projects', JSON.stringify(projects.value))
+}
+
+function advanceProjectStatus(project) {
+  if (project.archived) return
+  const statuses = ['In progress', 'In review', 'Complete']
+  project.status = statuses[(statuses.indexOf(project.status) + 1) % statuses.length]
+  if (project.status === 'Complete') project.progress = 100
+  saveProjects()
+}
+
+function toggleProjectArchive(project) {
+  project.archived = !project.archived
+  saveProjects()
+  projectNotice.value = `${project.name} ${project.archived ? 'archived' : 'restored'}.`
 }
 
 function addProject() {
@@ -124,13 +140,13 @@ function saveProfile() {
     <template v-if="page === 'projects'">
       <section class="workspace-toolbar panel">
         <div class="toolbar-copy"><span class="toolbar-icon icon-violet"><i class="fa-solid fa-layer-group" aria-hidden="true" /></span><div><strong>Project portfolio</strong><p>Track the work you’re moving forward.</p></div></div>
-        <div class="toolbar-actions"><label class="filter-label" for="project-filter">Filter by status</label><select id="project-filter" v-model="projectFilter" class="form-control filter-select"><option>All projects</option><option>In progress</option><option>In review</option><option>Complete</option></select><button class="primary-button" type="button" @click="projectModalOpen = true"><i class="fa-solid fa-plus" aria-hidden="true" /> New project</button></div>
+        <div class="toolbar-actions"><label class="filter-label" for="project-filter">Filter by status</label><select id="project-filter" v-model="projectFilter" class="form-control filter-select"><option>All projects</option><option>In progress</option><option>In review</option><option>Complete</option><option>Archived</option></select><button class="primary-button" type="button" @click="projectModalOpen = true"><i class="fa-solid fa-plus" aria-hidden="true" /> New project</button></div>
       </section>
       <p v-if="projectNotice" class="inline-notice" role="status">{{ projectNotice }}</p>
       <section class="project-card-grid" aria-label="Projects">
         <article v-for="project in visibleProjects" :key="project.id" class="panel project-card">
-          <div class="project-card-top"><span class="project-symbol" :class="`symbol-${project.color}`">{{ project.name.slice(0, 1) }}</span><button class="quiet-button card-more" type="button" :aria-label="`More options for ${project.name}`"><i class="fa-solid fa-ellipsis" aria-hidden="true" /></button></div>
-          <div class="project-card-heading"><span class="pill" :class="project.status === 'Complete' ? 'pill-success' : project.status === 'In review' ? 'pill-warning' : 'pill-accent'">{{ project.status }}</span><span class="project-kind">{{ project.type }}</span></div>
+          <div class="project-card-top"><span class="project-symbol" :class="`symbol-${project.color}`">{{ project.name.slice(0, 1) }}</span><button class="quiet-button card-more" type="button" :aria-label="project.archived ? `Restore ${project.name}` : `Archive ${project.name}`" @click="toggleProjectArchive(project)"><i class="fa-solid" :class="project.archived ? 'fa-box-open' : 'fa-box-archive'" aria-hidden="true" /></button></div>
+          <div class="project-card-heading"><button class="pill project-status-button" :class="project.archived ? '' : project.status === 'Complete' ? 'pill-success' : project.status === 'In review' ? 'pill-warning' : 'pill-accent'" type="button" :disabled="project.archived" :aria-label="project.archived ? `${project.name} is archived` : `Change ${project.name} status from ${project.status}`" @click="advanceProjectStatus(project)">{{ project.archived ? 'Archived' : project.status }}</button><span class="project-kind">{{ project.type }}</span></div>
           <h2>{{ project.name }}</h2><p class="project-card-description">A focused space for planning, collaboration, and getting the details right.</p>
           <div class="project-card-progress"><div><strong>Progress</strong><span>{{ project.progress }}%</span></div><progress class="progress-track" :value="project.progress" max="100" :aria-label="`${project.name} progress`" /></div>
           <div class="project-card-footer"><div class="avatar-stack"><span v-for="member in project.members" :key="member">{{ member }}</span></div><span><i class="fa-regular fa-calendar" aria-hidden="true" /> {{ project.due }}</span></div>
@@ -193,6 +209,8 @@ function saveProfile() {
 .symbol-green { background: var(--green-soft); color: var(--green); }
 .symbol-orange { background: var(--orange-soft); color: var(--orange); }
 .card-more { min-height: 30px; }
+.project-status-button { border: 0; cursor: pointer; }
+.project-status-button:disabled { cursor: default; }
 .project-card-heading { display: flex; align-items: center; justify-content: space-between; margin-top: 18px; }
 .project-kind { color: var(--muted); font-size: 10px; }
 .project-card h2 { margin: 13px 0 6px; font: 700 16px Manrope, sans-serif; }
