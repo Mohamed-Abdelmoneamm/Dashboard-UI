@@ -20,10 +20,10 @@ const projects = ref([
 ])
 
 const courses = ref([
-  { id: 1, title: 'Design systems from scratch', instructor: 'Maya Chen', category: 'Design', lessons: 18, complete: 12, tone: 'course-violet', icon: 'fa-pen-ruler' },
-  { id: 2, title: 'Modern JavaScript patterns', instructor: 'Alex Morgan', category: 'Development', lessons: 24, complete: 8, tone: 'course-blue', icon: 'fa-code' },
-  { id: 3, title: 'Creative strategy essentials', instructor: 'Olivia Park', category: 'Business', lessons: 14, complete: 14, tone: 'course-orange', icon: 'fa-lightbulb' },
-  { id: 4, title: 'Product thinking for teams', instructor: 'Sam Rivera', category: 'Business', lessons: 20, complete: 5, tone: 'course-green', icon: 'fa-compass' },
+  { id: 1, title: 'Design systems from scratch', instructor: 'Maya Chen', category: 'Design', lessons: 18, complete: 12, tone: 'course-violet', icon: 'fa-pen-ruler', bookmarked: false },
+  { id: 2, title: 'Modern JavaScript patterns', instructor: 'Alex Morgan', category: 'Development', lessons: 24, complete: 8, tone: 'course-blue', icon: 'fa-code', bookmarked: false },
+  { id: 3, title: 'Creative strategy essentials', instructor: 'Olivia Park', category: 'Business', lessons: 14, complete: 14, tone: 'course-orange', icon: 'fa-lightbulb', bookmarked: false },
+  { id: 4, title: 'Product thinking for teams', instructor: 'Sam Rivera', category: 'Business', lessons: 20, complete: 5, tone: 'course-green', icon: 'fa-compass', bookmarked: false },
 ])
 const courseCategory = ref('All')
 
@@ -64,7 +64,9 @@ const visibleProjects = computed(() => projects.value.filter((project) => {
 }))
 const visibleCourses = computed(() => courses.value.filter((course) => {
   const matchesQuery = `${course.title} ${course.instructor} ${course.category}`.toLowerCase().includes(props.query.toLowerCase())
-  return matchesQuery && (courseCategory.value === 'All' || course.category === courseCategory.value)
+  const matchesCategory = courseCategory.value === 'All' || courseCategory.value === 'Saved' || course.category === courseCategory.value
+  const matchesBookmark = courseCategory.value !== 'Saved' || course.bookmarked
+  return matchesQuery && matchesCategory && matchesBookmark
 }))
 const visibleFriends = computed(() => friends.value.filter((person) => `${person.name} ${person.role} ${person.location}`.toLowerCase().includes(props.query.toLowerCase())))
 const visibleFiles = computed(() => files.value.filter((file) => `${file.name} ${file.type}`.toLowerCase().includes(props.query.toLowerCase())))
@@ -113,6 +115,11 @@ function continueCourse(course) {
   localStorage.setItem('dashboard-courses', JSON.stringify(courses.value))
 }
 
+function toggleCourseBookmark(course) {
+  course.bookmarked = !course.bookmarked
+  localStorage.setItem('dashboard-courses', JSON.stringify(courses.value))
+}
+
 function handleUpload(event) {
   const selected = [...(event.target.files || [])]
   if (!selected.length) return
@@ -158,8 +165,8 @@ function saveProfile() {
 
     <template v-else-if="page === 'courses'">
       <section class="course-summary-grid"><article class="panel course-summary"><span class="metric-icon metric-violet"><i class="fa-solid fa-book-open" aria-hidden="true" /></span><span><small>Courses in progress</small><strong>{{ courses.filter((course) => course.complete < course.lessons).length }}</strong></span></article><article class="panel course-summary"><span class="metric-icon metric-green"><i class="fa-solid fa-circle-check" aria-hidden="true" /></span><span><small>Courses completed</small><strong>{{ courses.filter((course) => course.complete === course.lessons).length }}</strong></span></article><article class="panel course-summary"><span class="metric-icon metric-orange"><i class="fa-solid fa-clock" aria-hidden="true" /></span><span><small>Learning streak</small><strong>6 days</strong></span></article></section>
-      <div class="collection-toolbar"><div class="filter-chips" aria-label="Filter courses"><button v-for="category in ['All', 'Design', 'Development', 'Business']" :key="category" class="filter-chip" :class="{ 'filter-chip-active': courseCategory === category }" type="button" @click="courseCategory = category">{{ category }}</button></div><span class="muted collection-count">{{ visibleCourses.length }} courses</span></div>
-      <section class="course-grid" aria-label="Courses"><article v-for="course in visibleCourses" :key="course.id" class="panel course-card"><div class="course-art" :class="course.tone"><span class="course-art-icon"><i class="fa-solid" :class="course.icon" aria-hidden="true" /></span><span class="course-art-label">{{ course.category }}</span><span class="course-art-orb" /></div><div class="course-content"><p class="course-instructor"><span class="mini-avatar">{{ course.instructor.split(' ').map((part) => part[0]).join('') }}</span>{{ course.instructor }}</p><h2>{{ course.title }}</h2><div class="course-progress-label"><span>{{ course.complete === course.lessons ? 'Completed' : `${course.complete} of ${course.lessons} lessons` }}</span><strong>{{ Math.round((course.complete / course.lessons) * 100) }}%</strong></div><progress class="progress-track" :value="course.complete" :max="course.lessons" :aria-label="`${course.title} completion`" /><button class="secondary-button course-action" type="button" :disabled="course.complete === course.lessons" @click="continueCourse(course)">{{ course.complete === course.lessons ? 'Course completed' : 'Continue learning' }}<i class="fa-solid fa-arrow-right" aria-hidden="true" /></button></div></article><div v-if="!visibleCourses.length" class="panel empty-state">No courses found. Try another search.</div></section>
+      <div class="collection-toolbar"><div class="filter-chips" aria-label="Filter courses"><button v-for="category in ['All', 'Design', 'Development', 'Business', 'Saved']" :key="category" class="filter-chip" :class="{ 'filter-chip-active': courseCategory === category }" type="button" @click="courseCategory = category">{{ category }}</button></div><span class="muted collection-count">{{ visibleCourses.length }} courses</span></div>
+      <section class="course-grid" aria-label="Courses"><article v-for="course in visibleCourses" :key="course.id" class="panel course-card"><div class="course-art" :class="course.tone"><span class="course-art-icon"><i class="fa-solid" :class="course.icon" aria-hidden="true" /></span><span class="course-art-label">{{ course.category }}</span><span class="course-art-orb" /></div><div class="course-content"><div class="course-instructor"><span class="course-instructor-copy"><span class="mini-avatar">{{ course.instructor.split(' ').map((part) => part[0]).join('') }}</span>{{ course.instructor }}</span><button class="course-bookmark" type="button" :aria-pressed="Boolean(course.bookmarked)" :aria-label="`${course.bookmarked ? 'Remove' : 'Save'} ${course.title} ${course.bookmarked ? 'from' : 'to'} bookmarks`" @click="toggleCourseBookmark(course)"><i class="fa-solid fa-bookmark" aria-hidden="true" /></button></div><h2>{{ course.title }}</h2><div class="course-progress-label"><span>{{ course.complete === course.lessons ? 'Completed' : `${course.complete} of ${course.lessons} lessons` }}</span><strong>{{ Math.round((course.complete / course.lessons) * 100) }}%</strong></div><progress class="progress-track" :value="course.complete" :max="course.lessons" :aria-label="`${course.title} completion`" /><button class="secondary-button course-action" type="button" :disabled="course.complete === course.lessons" @click="continueCourse(course)">{{ course.complete === course.lessons ? 'Course completed' : 'Continue learning' }}<i class="fa-solid fa-arrow-right" aria-hidden="true" /></button></div></article><div v-if="!visibleCourses.length" class="panel empty-state">No courses found. Try another search.</div></section>
     </template>
 
     <template v-else-if="page === 'friends'">
@@ -248,7 +255,11 @@ function saveProfile() {
 .course-art-label { padding: 7px 9px; border-radius: 7px; background: rgb(255 255 255 / 58%); font-size: 9px; font-weight: 700; }
 .course-art-orb { position: absolute; right: 58px; bottom: -41px; width: 105px; height: 105px; border: 1px solid rgb(255 255 255 / 40%); border-radius: 50%; }
 .course-content { padding: 16px; }
-.course-instructor { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--muted); font-size: 9px; }
+.course-instructor { display: flex; align-items: center; justify-content: space-between; gap: 7px; margin: 0; color: var(--muted); font-size: 9px; }
+.course-instructor-copy { display: flex; align-items: center; gap: 7px; }
+.course-bookmark { display: grid; width: 26px; height: 26px; place-items: center; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; }
+.course-bookmark:hover, .course-bookmark[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); }
+.course-bookmark i { font-size: 10px; }
 .mini-avatar { display: grid; width: 22px; height: 22px; place-items: center; border-radius: 50%; background: var(--surface-soft); color: var(--accent); font-size: 8px; font-weight: 700; }
 .course-content h2 { min-height: 38px; margin: 12px 0 15px; font: 700 13px Manrope, sans-serif; line-height: 1.45; }
 .course-progress-label { color: var(--muted); font-size: 9px; }
