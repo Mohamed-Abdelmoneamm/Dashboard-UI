@@ -45,12 +45,13 @@ const files = ref([
 ])
 
 const plans = [
-  { id: 'Free', name: 'Free', price: '$0', caption: 'For a fresh start', features: ['3 active projects', '1 GB file storage', 'Basic analytics'] },
-  { id: 'Basic', name: 'Basic', price: '$12', caption: 'For your next big idea', features: ['Unlimited projects', '25 GB file storage', 'Team collaboration', 'Priority support'], featured: true },
-  { id: 'Premium', name: 'Premium', price: '$29', caption: 'For work without limits', features: ['Everything in Basic', 'Unlimited storage', 'Advanced insights', 'Custom workspace'] },
+  { id: 'Free', name: 'Free', monthlyPrice: 0, annualPrice: 0, caption: 'For a fresh start', features: ['3 active projects', '1 GB file storage', 'Basic analytics'] },
+  { id: 'Basic', name: 'Basic', monthlyPrice: 12, annualPrice: 10, caption: 'For your next big idea', features: ['Unlimited projects', '25 GB file storage', 'Team collaboration', 'Priority support'], featured: true },
+  { id: 'Premium', name: 'Premium', monthlyPrice: 29, annualPrice: 24.17, caption: 'For work without limits', features: ['Everything in Basic', 'Unlimited storage', 'Advanced insights', 'Custom workspace'] },
 ]
 
 const activePlan = ref(localStorage.getItem('dashboard-plan') || 'Basic')
+const billingPeriod = ref(localStorage.getItem('dashboard-billing-period') === 'yearly' ? 'yearly' : 'monthly')
 const profile = ref({ name: 'Mohamed Abdelmoneam', role: 'Product designer & developer', email: 'mohamed@example.com', location: 'Cairo, Egypt', bio: 'I turn complex ideas into simple, useful digital experiences.', avatar: '' })
 const profileEditing = ref(false)
 const avatarInput = ref(null)
@@ -170,6 +171,15 @@ function selectPlan(planId) {
   localStorage.setItem('dashboard-plan', planId)
 }
 
+function updateBillingPeriod(period) {
+  billingPeriod.value = period
+  localStorage.setItem('dashboard-billing-period', period)
+}
+
+function formatPlanPrice(plan) {
+  return `$${(billingPeriod.value === 'yearly' ? plan.annualPrice : plan.monthlyPrice).toFixed(2)}`
+}
+
 function saveProfile() {
   localStorage.setItem('dashboard-profile', JSON.stringify(profile.value))
   profileEditing.value = false
@@ -242,7 +252,8 @@ function handleAvatarUpload(event) {
 
     <template v-else-if="page === 'plans'">
       <section class="plan-intro panel"><span class="plan-spark"><i class="fa-solid fa-sparkles" aria-hidden="true" /></span><div><strong>One plan for work that matters.</strong><p>Start small and move up whenever you’re ready.</p></div><span class="pill pill-success"><i class="fa-solid fa-shield-halved" aria-hidden="true" /> No hidden fees</span></section>
-      <section class="plan-grid" aria-label="Available plans"><article v-for="plan in plans" :key="plan.id" class="panel plan-card" :class="{ 'plan-featured': plan.featured }"><span v-if="plan.featured" class="popular-label">MOST POPULAR</span><p class="plan-name">{{ plan.name }}</p><p class="plan-caption">{{ plan.caption }}</p><p class="plan-price"><strong>{{ plan.price }}</strong><span>/ month</span></p><button class="plan-button" :class="activePlan === plan.id ? 'secondary-button' : 'primary-button'" type="button" @click="selectPlan(plan.id)">{{ activePlan === plan.id ? 'Current plan' : `Choose ${plan.name}` }}</button><div class="plan-divider" /><p class="plan-includes">What’s included</p><ul><li v-for="feature in plan.features" :key="feature"><i class="fa-solid fa-check" aria-hidden="true" />{{ feature }}</li></ul></article></section>
+      <div class="billing-toggle" role="group" aria-label="Billing period"><button type="button" :class="{ 'billing-choice-active': billingPeriod === 'monthly' }" :aria-pressed="billingPeriod === 'monthly'" @click="updateBillingPeriod('monthly')">Monthly</button><button type="button" :class="{ 'billing-choice-active': billingPeriod === 'yearly' }" :aria-pressed="billingPeriod === 'yearly'" @click="updateBillingPeriod('yearly')">Yearly <span>2 months free</span></button></div>
+      <section class="plan-grid" aria-label="Available plans"><article v-for="plan in plans" :key="plan.id" class="panel plan-card" :class="{ 'plan-featured': plan.featured }"><span v-if="plan.featured" class="popular-label">MOST POPULAR</span><p class="plan-name">{{ plan.name }}</p><p class="plan-caption">{{ plan.caption }}</p><p class="plan-price"><strong>{{ formatPlanPrice(plan) }}</strong><span>/ month</span></p><p v-if="billingPeriod === 'yearly' && plan.monthlyPrice" class="annual-note">Billed annually at ${{ (plan.annualPrice * 12).toFixed(2) }}</p><button class="plan-button" :class="activePlan === plan.id ? 'secondary-button' : 'primary-button'" type="button" @click="selectPlan(plan.id)">{{ activePlan === plan.id ? 'Current plan' : `Choose ${plan.name}` }}</button><div class="plan-divider" /><p class="plan-includes">What’s included</p><ul><li v-for="feature in plan.features" :key="feature"><i class="fa-solid fa-check" aria-hidden="true" />{{ feature }}</li></ul></article></section>
       <p class="plan-note"><i class="fa-regular fa-circle-question" aria-hidden="true" /> Plan selection is saved locally for this demo.</p>
     </template>
 
@@ -372,6 +383,10 @@ function handleAvatarUpload(event) {
 .plan-intro > div { flex: 1; }
 .plan-intro strong { font-size: 12px; }
 .plan-intro p { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
+.billing-toggle { display: flex; width: max-content; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.billing-toggle button { min-height: 32px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 9px; cursor: pointer; }
+.billing-toggle button span { margin-left: 4px; color: var(--green); font-size: 8px; font-weight: 700; }
+.billing-toggle .billing-choice-active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
 .plan-grid { align-items: stretch; padding-top: 4px; }
 .plan-card { position: relative; padding: 23px; }
 .plan-featured { border-color: var(--accent); box-shadow: 0 8px 28px color-mix(in srgb, var(--accent) 12%, transparent); }
@@ -381,6 +396,7 @@ function handleAvatarUpload(event) {
 .plan-price { display: flex; align-items: baseline; gap: 6px; margin: 22px 0 17px; }
 .plan-price strong { font: 800 30px Manrope, sans-serif; letter-spacing: -1px; }
 .plan-price span { color: var(--muted); font-size: 10px; }
+.annual-note { margin: -12px 0 14px; color: var(--muted); font-size: 9px; }
 .plan-button { width: 100%; }
 .plan-divider { height: 1px; margin: 19px 0 15px; background: var(--line); }
 .plan-includes { margin: 0; color: var(--muted); font-size: 10px; font-weight: 600; }
