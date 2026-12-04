@@ -51,8 +51,10 @@ const plans = [
 ]
 
 const activePlan = ref(localStorage.getItem('dashboard-plan') || 'Basic')
-const profile = ref({ name: 'Mohamed Abdelmoneam', role: 'Product designer & developer', email: 'mohamed@example.com', location: 'Cairo, Egypt', bio: 'I turn complex ideas into simple, useful digital experiences.' })
+const profile = ref({ name: 'Mohamed Abdelmoneam', role: 'Product designer & developer', email: 'mohamed@example.com', location: 'Cairo, Egypt', bio: 'I turn complex ideas into simple, useful digital experiences.', avatar: '' })
 const profileEditing = ref(false)
+const avatarInput = ref(null)
+const avatarNotice = ref('')
 const uploadInput = ref(null)
 const fileNotice = ref('')
 const fileSort = ref('recent')
@@ -172,6 +174,31 @@ function saveProfile() {
   localStorage.setItem('dashboard-profile', JSON.stringify(profile.value))
   profileEditing.value = false
 }
+
+function handleAvatarUpload(event) {
+  const file = event.target.files?.[0]
+  if (!file) return
+  if (!file.type.startsWith('image/')) {
+    avatarNotice.value = 'Choose an image file.'
+    event.target.value = ''
+    return
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    avatarNotice.value = 'Choose an image smaller than 2 MB.'
+    event.target.value = ''
+    return
+  }
+  const reader = new FileReader()
+  reader.onload = () => {
+    profile.value.avatar = String(reader.result)
+    localStorage.setItem('dashboard-profile-avatar', profile.value.avatar)
+    localStorage.setItem('dashboard-profile', JSON.stringify(profile.value))
+    window.dispatchEvent(new CustomEvent('dashboard-avatar-updated', { detail: profile.value.avatar }))
+    avatarNotice.value = 'Profile photo updated in this browser.'
+  }
+  reader.readAsDataURL(file)
+  event.target.value = ''
+}
 </script>
 
 <template>
@@ -220,7 +247,7 @@ function saveProfile() {
     </template>
 
     <template v-else>
-      <section class="profile-cover panel"><div class="profile-cover-pattern" /><div class="profile-overview"><img :src="avatarImage" alt="Mohamed Abdelmoneam" /><div><span class="pill pill-success"><span class="online-indicator" /> Available for projects</span><h2>{{ profile.name }}</h2><p>{{ profile.role }}</p></div><button class="secondary-button profile-edit-button" type="button" @click="profileEditing = !profileEditing"><i class="fa-solid fa-pen" aria-hidden="true" /> {{ profileEditing ? 'Cancel' : 'Edit profile' }}</button></div><div class="profile-bio">{{ profile.bio }}</div><div class="profile-facts"><span><i class="fa-regular fa-envelope" aria-hidden="true" /> {{ profile.email }}</span><span><i class="fa-solid fa-location-dot" aria-hidden="true" /> {{ profile.location }}</span><span><i class="fa-solid fa-briefcase" aria-hidden="true" /> 24 projects</span><span><i class="fa-regular fa-calendar" aria-hidden="true" /> Joined March 2022</span></div></section>
+      <section class="profile-cover panel"><div class="profile-cover-pattern" /><div class="profile-overview"><div class="profile-avatar-shell"><img :src="profile.avatar || avatarImage" :alt="`${profile.name} profile photo`" /><input ref="avatarInput" class="visually-hidden" type="file" accept="image/*" aria-label="Choose a profile photo" @change="handleAvatarUpload" /><button class="avatar-upload-button" type="button" @click="avatarInput?.click()"><i class="fa-solid fa-camera" aria-hidden="true" /> Change photo</button></div><div><span class="pill pill-success"><span class="online-indicator" /> Available for projects</span><h2>{{ profile.name }}</h2><p>{{ profile.role }}</p><span class="avatar-notice" role="status">{{ avatarNotice }}</span></div><button class="secondary-button profile-edit-button" type="button" @click="profileEditing = !profileEditing"><i class="fa-solid fa-pen" aria-hidden="true" /> {{ profileEditing ? 'Cancel' : 'Edit profile' }}</button></div><div class="profile-bio">{{ profile.bio }}</div><div class="profile-facts"><span><i class="fa-regular fa-envelope" aria-hidden="true" /> {{ profile.email }}</span><span><i class="fa-solid fa-location-dot" aria-hidden="true" /> {{ profile.location }}</span><span><i class="fa-solid fa-briefcase" aria-hidden="true" /> 24 projects</span><span><i class="fa-regular fa-calendar" aria-hidden="true" /> Joined March 2022</span></div></section>
       <form v-if="profileEditing" class="panel profile-edit-form" @submit.prevent="saveProfile"><div class="panel-heading"><div><h2>Edit profile</h2><p>Changes are saved in this browser.</p></div></div><div class="profile-form-grid"><label class="field-label">Full name<input v-model="profile.name" class="form-control" required /></label><label class="field-label">Role<input v-model="profile.role" class="form-control" /></label><label class="field-label">Email<input v-model="profile.email" class="form-control" type="email" /></label><label class="field-label">Location<input v-model="profile.location" class="form-control" /></label><label class="field-label profile-bio-field">Bio<textarea v-model="profile.bio" class="form-control" maxlength="180" /></label></div><button class="primary-button" type="submit">Save profile</button></form>
       <section class="profile-bottom-grid"><article class="panel"><div class="panel-heading"><div><h2>My skills</h2><p>Things I enjoy working on.</p></div><button class="quiet-button" type="button" aria-label="Edit skills"><i class="fa-solid fa-pen" aria-hidden="true" /></button></div><div class="skill-list"><span>Product design</span><span>Prototyping</span><span>Vue.js</span><span>Design systems</span><span>Research</span><span>Accessibility</span></div></article><article class="panel"><div class="panel-heading"><div><h2>Recent activity</h2><p>Your latest workspace updates.</p></div><a class="text-link" href="index.html">See overview</a></div><div class="profile-activity"><p><span class="activity-dot dot-violet" /><span><strong>Updated the Brand refresh project</strong><small>Today · 10:42 AM</small></span></p><p><span class="activity-dot dot-green" /><span><strong>Completed Design systems from scratch</strong><small>Yesterday · 4:18 PM</small></span></p><p><span class="activity-dot dot-orange" /><span><strong>Joined the Product launch team</strong><small>Jun 8 · 11:05 AM</small></span></p></div></article></section>
     </template>
@@ -364,7 +391,11 @@ function saveProfile() {
 .profile-cover { position: relative; overflow: hidden; padding: 0; }
 .profile-cover-pattern { height: 100px; background: linear-gradient(110deg, #e4e1ff, #d9efff 55%, #e5f5ee); }
 .profile-overview { position: relative; display: flex; align-items: flex-end; gap: 15px; padding: 0 22px; margin-top: -38px; }
-.profile-overview > img { width: 82px; height: 82px; border: 5px solid var(--surface); border-radius: 50%; object-fit: cover; }
+.profile-avatar-shell { position: relative; flex: 0 0 auto; }
+.profile-avatar-shell > img { width: 82px; height: 82px; border: 5px solid var(--surface); border-radius: 50%; object-fit: cover; }
+.avatar-upload-button { position: absolute; right: -9px; bottom: -5px; padding: 5px 7px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--muted); font-size: 8px; cursor: pointer; }
+.avatar-upload-button:hover { color: var(--accent); }
+.avatar-notice { display: block; min-height: 12px; margin-top: 4px; color: var(--muted); font-size: 8px; }
 .profile-overview > div { flex: 1; padding-bottom: 5px; }
 .profile-overview h2 { margin: 8px 0 3px; font: 800 20px Manrope, sans-serif; }
 .profile-overview p { margin: 0; color: var(--muted); font-size: 10px; }
@@ -398,7 +429,7 @@ function saveProfile() {
   .plan-intro { align-items: flex-start; flex-wrap: wrap; }
   .plan-intro > div { min-width: calc(100% - 60px); }
   .profile-overview { align-items: center; flex-wrap: wrap; padding: 0 16px; }
-  .profile-overview > img { width: 68px; height: 68px; }
+  .profile-avatar-shell > img { width: 68px; height: 68px; }
   .profile-overview > div { min-width: calc(100% - 100px); }
   .profile-edit-button { margin-left: auto; }
   .profile-bio { margin-right: 16px; margin-left: 16px; }

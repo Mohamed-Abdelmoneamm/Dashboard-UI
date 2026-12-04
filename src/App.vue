@@ -29,6 +29,7 @@ const navigation = [
 
 const currentPage = document.body.dataset.page || 'dashboard'
 const page = computed(() => pages[currentPage] || pages.dashboard)
+const avatarSource = ref(localStorage.getItem('dashboard-profile-avatar') || avatarImage)
 const searchQuery = ref('')
 const searchInput = ref(null)
 const mobileMenuOpen = ref(false)
@@ -53,8 +54,18 @@ function handleSearchShortcut(event) {
   }
 }
 
-onMounted(() => window.addEventListener('keydown', handleSearchShortcut))
-onBeforeUnmount(() => window.removeEventListener('keydown', handleSearchShortcut))
+function handleAvatarUpdate(event) {
+  avatarSource.value = event.detail || avatarImage
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', handleSearchShortcut)
+  window.addEventListener('dashboard-avatar-updated', handleAvatarUpdate)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleSearchShortcut)
+  window.removeEventListener('dashboard-avatar-updated', handleAvatarUpdate)
+})
 </script>
 
 <template>
@@ -101,7 +112,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleSearchShortcut
           <a href="plans.html">Explore plans <i class="fa-solid fa-arrow-right" aria-hidden="true" /></a>
         </div>
         <a class="sidebar-user" href="profile.html">
-          <img :src="avatarImage" alt="" />
+          <img :src="avatarSource" alt="" />
           <span><strong>Mohamed</strong><small>Personal account</small></span>
           <i class="fa-solid fa-ellipsis" aria-hidden="true" />
         </a>
@@ -140,7 +151,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleSearchShortcut
               <button type="button" @click="unreadNotifications = false; notificationsOpen = false">Mark all as read</button>
             </div>
           </div>
-          <a class="topbar-profile" href="profile.html" aria-label="Open profile"><img :src="avatarImage" alt="" /></a>
+          <a class="topbar-profile" href="profile.html" aria-label="Open profile"><img :src="avatarSource" alt="" /></a>
         </div>
       </header>
 
