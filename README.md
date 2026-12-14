@@ -1,11 +1,11 @@
 # Dashboard UI · min3m Workspace
 
-![Vue 3](https://img.shields.io/badge/Vue.js-3-42b883?logo=vuedotjs&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-ES2022-F7DF1E?logo=javascript&logoColor=111)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-0284C7?logo=tailwindcss&logoColor=white)
+![Vue 3](https://img.shields.io/badge/Vue_3-184F44?style=flat&logo=vuedotjs&logoColor=4FC08D)
+![Vite 6](https://img.shields.io/badge/Vite_6-263447?style=flat&logo=vite&logoColor=B4A2FF)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-263447?style=flat&logo=tailwindcss&logoColor=38BDF8)
+![JavaScript](https://img.shields.io/badge/JavaScript-263447?style=flat&logo=javascript&logoColor=F7DF1E)
 
-A responsive eight-page dashboard built with Vue 3, Tailwind CSS and Vite. Track projects, courses and tasks with search, dark mode and local preferences.
+Create a project, change the theme, then refresh the page. The workspace remembers your changes and your theme in the same browser.
 
 [Open the dashboard](https://dashb0ard-ui.netlify.app/)
 
