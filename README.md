@@ -1,20 +1,24 @@
-# min3m Workspace
+# Dashboard UI · min3m Workspace
 
 ![Vue 3](https://img.shields.io/badge/Vue.js-3-42b883?logo=vuedotjs&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES2022-F7DF1E?logo=javascript&logoColor=111)
-![CSS3](https://img.shields.io/badge/CSS3-styles-1572B6?logo=css3&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-0284C7?logo=tailwindcss&logoColor=white)
 
-A responsive Vue 3 workspace dashboard built with Vite. The original eight-page dashboard is now powered by shared Vue components while keeping its direct page URLs.
+A responsive eight-page dashboard built with Vue 3, Tailwind CSS and Vite. Track projects, courses and tasks with search, dark mode and local preferences.
+
+[Open the dashboard](https://dashb0ard-ui.netlify.app/)
+
+Tailwind utilities handle the responsive grids, navigation and page layout. Shared styles and theme colors live in `src/styles.css`. The Vue views keep their chart and widget styles scoped. Font Awesome icons come from npm.
 
 ## Development
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-Build the static site with `npm run build`; preview it with `npm run preview`.
+Build the static site with `npm run build` and preview it with `npm run preview`.
 
 ## Pages and interactions
 

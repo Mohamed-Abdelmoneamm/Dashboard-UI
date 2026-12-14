@@ -37,14 +37,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', focusSearch))
       <i class="fa-solid fa-bars" aria-hidden="true" />
     </button>
     <div class="breadcrumb"><span>Workspace</span><i class="fa-solid fa-chevron-right" aria-hidden="true" /><strong>{{ pageTitle }}</strong></div>
-    <div class="topbar-actions">
+    <div class="flex items-center gap-[5px] min-[961px]:gap-3.5">
       <label class="global-search">
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true" />
         <input
           ref="searchInput"
           :value="modelValue"
           type="search"
-          placeholder="Search anything..."
+          placeholder="Search this page…"
           aria-label="Search this page"
           @input="emit('update:modelValue', $event.target.value)"
         />
@@ -53,12 +53,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', focusSearch))
       <button class="icon-button theme-button" type="button" :aria-label="dark ? 'Use light theme' : 'Use dark theme'" @click="emit('toggle-theme')">
         <i class="fa-solid" :class="dark ? 'fa-sun' : 'fa-moon'" aria-hidden="true" />
       </button>
-      <div class="notification-wrap">
+      <div class="relative">
         <button class="icon-button notification-button" type="button" :aria-expanded="notificationsOpen" aria-label="Notifications" @click="notificationsOpen = !notificationsOpen">
           <i class="fa-regular fa-bell" aria-hidden="true" /><span v-if="unreadNotifications" class="notification-dot" />
         </button>
         <div v-if="notificationsOpen" class="notification-popover">
-          <div class="popover-heading"><strong>Notifications</strong><span>{{ unreadNotifications ? '2 new' : 'All caught up' }}</span></div>
+          <div class="mb-3 flex justify-between text-[13px]"><strong>Notifications</strong><span class="text-[11px] text-accent">{{ unreadNotifications ? '2 new' : 'All caught up' }}</span></div>
           <p><span class="activity-dot dot-blue" /> Your project review is due tomorrow.</p>
           <p><span class="activity-dot dot-violet" /> You completed a learning milestone.</p>
           <button type="button" @click="unreadNotifications = false; notificationsOpen = false">Mark all as read</button>

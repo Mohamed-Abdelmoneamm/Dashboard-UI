@@ -27,18 +27,18 @@ const navigation = [
     aria-label="Close navigation"
     @click="emit('close')"
   />
-  <aside class="sidebar" :class="{ 'sidebar-open': mobileOpen }">
+  <aside class="sidebar overflow-y-auto" :class="{ 'sidebar-open': mobileOpen }">
       <a class="brand" href="index.html" aria-label="Min3m workspace home">
         <span class="brand-mark">M</span>
-        <span>min3m<span class="brand-period">.</span></span>
+        <span>min3m<span class="text-accent">.</span></span>
       </a>
       <div class="workspace-switcher">
         <span class="workspace-avatar">M</span>
         <span class="workspace-copy"><strong>Personal space</strong><small>Free workspace</small></span>
         <i class="fa-solid fa-chevron-down" aria-hidden="true" />
       </div>
-      <p class="nav-label">WORKSPACE</p>
-      <nav class="main-nav" aria-label="Main navigation">
+      <p class="mx-2.5 mt-[30px] mb-[11px] text-[10px] font-bold tracking-[1.1px] text-muted">WORKSPACE</p>
+      <nav class="grid gap-1" aria-label="Main navigation">
         <a
           v-for="item in navigation"
           :key="item.id"
@@ -53,9 +53,9 @@ const navigation = [
           <span v-if="item.id === 'projects'" class="nav-count">8</span>
         </a>
       </nav>
-      <div class="sidebar-bottom">
+      <div class="mt-auto pt-4">
         <div class="upgrade-card">
-          <span class="upgrade-icon"><i class="fa-solid fa-sparkles" aria-hidden="true" /></span>
+          <span class="upgrade-icon"><i class="fa-solid fa-star" aria-hidden="true" /></span>
           <strong>Make room for more</strong>
           <p>Unlock more projects and keep your momentum going.</p>
           <a href="plans.html">Explore plans <i class="fa-solid fa-arrow-right" aria-hidden="true" /></a>

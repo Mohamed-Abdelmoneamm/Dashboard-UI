@@ -42,8 +42,8 @@ function resetSettings() {
 </script>
 
 <template>
-  <div class="settings-view">
-    <div class="settings-layout">
+  <div class="grid grid-cols-1 gap-3">
+    <div class="grid grid-cols-1 items-start gap-4 min-[761px]:grid-cols-[190px_minmax(0,1fr)]">
       <nav class="settings-nav panel" aria-label="Settings sections">
         <a href="#preferences" class="settings-nav-link settings-nav-active"><i class="fa-solid fa-sliders" aria-hidden="true" /> Preferences</a>
         <a href="#notifications" class="settings-nav-link"><i class="fa-regular fa-bell" aria-hidden="true" /> Notifications</a>
@@ -51,7 +51,7 @@ function resetSettings() {
         <a href="#data" class="settings-nav-link"><i class="fa-solid fa-hard-drive" aria-hidden="true" /> Data & backup</a>
       </nav>
 
-      <div class="settings-sections">
+      <div class="grid min-w-0 grid-cols-1 gap-[15px]">
         <section id="preferences" class="panel settings-panel">
           <div class="panel-heading"><div><h2>Workspace preferences</h2><p>Set up your personal workspace defaults.</p></div><span class="settings-section-icon icon-violet"><i class="fa-solid fa-sliders" aria-hidden="true" /></span></div>
           <label class="setting-row"><span><strong>Discoverable profile</strong><small>Let people in your workspace find your profile.</small></span><span class="toggle-control"><input v-model="settings.profileDiscoverable" type="checkbox" aria-label="Discoverable profile" /><span /></span></label>
@@ -76,7 +76,7 @@ function resetSettings() {
           <div class="panel-heading"><div><h2>Data & backup</h2><p>Choose how often you want a workspace reminder.</p></div><span class="settings-section-icon icon-orange"><i class="fa-solid fa-hard-drive" aria-hidden="true" /></span></div>
           <div class="setting-row setting-select-row"><span><strong>Backup reminder</strong><small>Pick a reminder cadence for your work.</small></span><select v-model="settings.backupFrequency" class="form-control language-select" aria-label="Backup reminder frequency"><option>Daily</option><option>Weekly</option><option>Monthly</option><option>Off</option></select></div>
           <div class="backup-note"><i class="fa-solid fa-circle-info" aria-hidden="true" /><span>This workspace demo stores preferences and drafts in your browser. It does not upload account data.</span></div>
-          <div class="settings-data-actions"><button class="secondary-button" type="button" @click="exportSettings"><i class="fa-solid fa-download" aria-hidden="true" /> Export preferences</button><button class="quiet-button" type="button" @click="resetSettings">Reset to defaults</button></div>
+          <div class="mt-3.5 flex flex-wrap gap-2"><button class="secondary-button" type="button" @click="exportSettings"><i class="fa-solid fa-download" aria-hidden="true" /> Export preferences</button><button class="quiet-button" type="button" @click="resetSettings">Reset to defaults</button></div>
         </section>
       </div>
     </div>
@@ -85,14 +85,11 @@ function resetSettings() {
 </template>
 
 <style scoped>
-.settings-view { display: grid; gap: 12px; }
-.settings-layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: start; gap: 16px; }
 .settings-nav { position: sticky; top: 88px; display: grid; gap: 4px; padding: 10px; }
 .settings-nav-link { display: flex; align-items: center; gap: 9px; min-height: 38px; padding: 0 10px; border-radius: 7px; color: var(--muted); font-size: 10px; font-weight: 600; }
 .settings-nav-link i { width: 14px; text-align: center; }
 .settings-nav-link:hover { background: var(--surface-soft); color: var(--ink); }
 .settings-nav-active { background: var(--accent-soft); color: var(--accent); }
-.settings-sections { display: grid; gap: 15px; }
 .settings-panel { scroll-margin-top: 88px; }
 .settings-section-icon { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 10px; }
 .icon-blue { background: #eaf2ff; color: #4a78d1; }
@@ -117,12 +114,10 @@ function resetSettings() {
 .security-button i { margin-left: 6px; font-size: 9px; }
 .backup-note { display: flex; gap: 8px; margin-top: 11px; padding: 11px; border-radius: 8px; background: var(--surface-soft); color: var(--muted); font-size: 9px; line-height: 1.6; }
 .backup-note i { margin-top: 2px; color: var(--accent); }
-.settings-data-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .settings-save-status { margin: 0; color: var(--muted); font-size: 9px; }
 .settings-save-status i { margin-right: 4px; color: var(--green); }
 
 @media (max-width: 760px) {
-  .settings-layout { grid-template-columns: 1fr; }
   .settings-nav { position: static; display: flex; overflow-x: auto; }
   .settings-nav-link { flex: 0 0 auto; }
 }
