@@ -43,7 +43,7 @@ onBeforeUnmount(() => window.removeEventListener('dashboard-avatar-updated', han
 </script>
 
 <template>
-  <div class="app-shell" @keydown.esc="closeOverlays">
+  <div class="min-h-screen" @keydown.esc="closeOverlays">
     <WorkspaceSidebar
       :active-page="currentPage"
       :avatar-source="avatarSource"
@@ -51,7 +51,7 @@ onBeforeUnmount(() => window.removeEventListener('dashboard-avatar-updated', han
       @close="closeOverlays"
     />
 
-    <div class="main-area">
+    <div class="min-h-screen min-[961px]:ml-[248px]">
       <WorkspaceTopbar
         v-model="searchQuery"
         :page-title="page.title"
@@ -62,24 +62,24 @@ onBeforeUnmount(() => window.removeEventListener('dashboard-avatar-updated', han
         @toggle-menu="mobileMenuOpen = !mobileMenuOpen"
       />
 
-      <main class="page-content">
-        <div class="page-heading">
+      <main class="mx-auto w-full max-w-[1440px] px-4 pt-6 pb-[30px] min-[961px]:p-7 min-[1101px]:px-[42px] min-[1101px]:pt-8 min-[1101px]:pb-[42px]">
+        <div class="page-heading mb-5 flex items-end justify-between gap-5 min-[961px]:mb-[27px]">
           <div>
-            <p class="eyebrow">YOUR WORKSPACE</p>
+            <p class="m-0 mb-1.5 text-[9px] font-bold tracking-[1.3px] text-accent">YOUR WORKSPACE</p>
             <h1>{{ page.title }}</h1>
             <p>{{ page.description }}</p>
           </div>
-          <div class="heading-date">
-            <i class="fa-regular fa-calendar" aria-hidden="true" />
+          <div class="hidden items-center gap-2 rounded-lg border border-solid border-line bg-surface px-3 py-[9px] text-[11px] text-muted min-[961px]:flex">
+            <i class="fa-regular fa-calendar text-accent" aria-hidden="true" />
             <span>{{ new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) }}</span>
           </div>
         </div>
         <component :is="page.component" :page="currentPage" :query="searchQuery" />
       </main>
 
-      <footer class="app-footer">
+      <footer class="flex justify-between gap-3 border-0 border-t border-solid border-line p-4 text-[9px] text-muted min-[961px]:px-7 min-[961px]:py-[18px] min-[961px]:text-[10px] min-[1101px]:px-[42px]">
         <span>© {{ new Date().getFullYear() }} min3m workspace</span>
-        <span>Made for meaningful work <i class="fa-solid fa-heart" aria-hidden="true" /></span>
+        <span>Made for meaningful work <i class="fa-solid fa-heart ml-1 text-danger" aria-hidden="true" /></span>
       </footer>
     </div>
   </div>

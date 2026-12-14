@@ -53,15 +53,15 @@ function saveTasks() {
 </script>
 
 <template>
-  <div class="dashboard-view">
-    <section class="metric-grid" aria-label="Workspace summary">
+  <div class="grid grid-cols-1 gap-[18px]">
+    <section class="grid grid-cols-2 gap-3.5 min-[901px]:grid-cols-4" aria-label="Workspace summary">
       <article v-for="metric in metrics" :key="metric.label" class="metric-card panel">
-        <div class="metric-top"><span class="metric-icon" :class="metric.tone"><i class="fa-solid" :class="metric.icon" aria-hidden="true" /></span><span class="metric-change"><i class="fa-solid fa-arrow-up" aria-hidden="true" /> {{ metric.change }}</span></div>
+        <div class="flex items-center justify-between"><span class="metric-icon" :class="metric.tone"><i class="fa-solid" :class="metric.icon" aria-hidden="true" /></span><span class="metric-change"><i class="fa-solid fa-arrow-up" aria-hidden="true" /> {{ metric.change }}</span></div>
         <p>{{ metric.label }}</p><strong>{{ metric.value }}</strong><span class="metric-footnote">Compared with last month</span>
       </article>
     </section>
 
-    <section class="dashboard-main-grid">
+    <section class="grid grid-cols-1 gap-4 min-[651px]:grid-cols-[minmax(0,1.4fr)_minmax(230px,.8fr)] min-[901px]:grid-cols-[minmax(0,1.8fr)_minmax(250px,.9fr)]">
       <article class="panel focus-panel">
         <div class="panel-heading"><div><h2>Productivity overview</h2><p>Your focus time is trending up this month.</p></div><button class="select-button" type="button">Last 7 days <i class="fa-solid fa-chevron-down" aria-hidden="true" /></button></div>
         <div class="chart-summary"><strong>32h 40m</strong><span class="pill pill-success">+14.2%</span><span class="muted">vs. previous week</span></div>
@@ -88,7 +88,7 @@ function saveTasks() {
       </article>
     </section>
 
-    <section class="dashboard-bottom-grid">
+    <section class="grid grid-cols-1 gap-4 min-[651px]:grid-cols-2 min-[1151px]:grid-cols-[minmax(0,1.25fr)_minmax(260px,.9fr)_minmax(260px,1fr)]">
       <article class="panel projects-panel">
         <div class="panel-heading"><div><h2>Active projects</h2><p>Keep an eye on what’s moving.</p></div><a class="text-link" href="projects.html">View all <i class="fa-solid fa-arrow-right" aria-hidden="true" /></a></div>
         <div v-if="visibleProjects.length" class="project-list">
@@ -110,7 +110,7 @@ function saveTasks() {
         </form>
       </article>
 
-      <article class="panel tasks-panel">
+      <article class="panel min-[651px]:col-span-full min-[1151px]:col-auto">
         <div class="panel-heading"><div><h2>Today’s tasks</h2><p>{{ completedTasks }} of {{ tasks.length }} completed</p></div><a class="text-link" href="projects.html">Open board <i class="fa-solid fa-arrow-right" aria-hidden="true" /></a></div>
         <div class="task-list">
           <label v-for="task in tasks" :key="task.id" class="task-row" :class="{ 'task-done': task.done }"><input v-model="task.done" type="checkbox" @change="saveTasks" /><span class="task-check" /><span class="task-copy"><strong>{{ task.title }}</strong><small>{{ task.time }}</small></span><i class="fa-solid fa-ellipsis" aria-hidden="true" /></label>
@@ -121,10 +121,7 @@ function saveTasks() {
 </template>
 
 <style scoped>
-.dashboard-view { display: grid; gap: 18px; }
-.metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .metric-card { padding: 17px; }
-.metric-top { display: flex; align-items: center; justify-content: space-between; }
 .metric-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 10px; font-size: 13px; }
 .metric-violet { background: var(--accent-soft); color: var(--accent); }
 .metric-blue { background: #eaf2ff; color: #4a78d1; }
@@ -135,7 +132,6 @@ function saveTasks() {
 .metric-card > p { margin: 15px 0 4px; color: var(--muted); font-size: 11px; }
 .metric-card > strong { display: block; font: 800 23px Manrope, sans-serif; letter-spacing: -.8px; }
 .metric-footnote { display: block; margin-top: 6px; color: var(--muted); font-size: 9px; }
-.dashboard-main-grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(250px, .9fr); gap: 16px; }
 .select-button { min-height: 31px; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--muted); font-size: 10px; cursor: pointer; }
 .select-button i { margin-left: 7px; font-size: 9px; }
 .chart-summary { display: flex; align-items: center; gap: 10px; margin: 3px 0 8px; }
@@ -168,7 +164,6 @@ function saveTasks() {
 .goal-panel .progress-track::-webkit-progress-value, .goal-panel .progress-track::-moz-progress-bar { background: var(--green); }
 .goal-link { display: block; margin-top: 17px; text-align: center; }
 .goal-link i, .text-link i { margin-left: 4px; font-size: 9px; }
-.dashboard-bottom-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, .9fr) minmax(260px, 1fr); gap: 16px; }
 .project-list { display: grid; }
 .project-row { display: flex; align-items: center; gap: 11px; padding: 12px 0; border-top: 1px solid var(--line); }
 .project-avatar { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 10px; font-size: 9px; font-weight: 800; }
@@ -197,17 +192,7 @@ function saveTasks() {
 .task-row > i { color: var(--muted); font-size: 12px; }
 .task-done .task-copy strong { color: var(--muted); text-decoration: line-through; }
 
-@media (max-width: 1150px) {
-  .dashboard-bottom-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tasks-panel { grid-column: 1 / -1; }
-}
-@media (max-width: 900px) {
-  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dashboard-main-grid { grid-template-columns: minmax(0, 1.4fr) minmax(230px, .8fr); }
-}
 @media (max-width: 650px) {
-  .dashboard-main-grid, .dashboard-bottom-grid { grid-template-columns: 1fr; }
-  .tasks-panel { grid-column: auto; }
   .metric-card { padding: 14px; }
   .metric-card > strong { font-size: 20px; }
   .panel { padding: 16px; }
